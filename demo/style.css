@@ -247,3 +247,9 @@ footer{padding:1rem 1.3rem;gap:.4rem 2rem}
   footer .keys{display:none}
   footer p{font-size:.9rem}
 }
+
+@media(max-width:760px){
+  .history .ledger-row{display:grid;grid-template-columns:1fr auto;gap:.15rem .8rem}
+  .history .ledger-row .mono{grid-column:1;order:3;font-size:.82rem;opacity:.85}
+  .history .ledger-row strong{text-align:right}
+}

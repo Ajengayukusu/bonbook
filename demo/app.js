@@ -4,6 +4,7 @@ import { emptyScorecard, recordOutcome, promotionGate } from "../src/outcomes.js
 
 const $ = (s) => document.querySelector(s);
 const idr = (n) => n === null || n === undefined ? "none" : "IDR " + Number(n).toLocaleString("en-US");
+const fmtText = (t) => String(t).replace(/IDR (\d{5,})/g, (m,n)=>idr(Number(n)));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 // Menu switched pages
@@ -125,13 +126,13 @@ function renderPacket() {
       <p>${authorityTag(p)} <span class="mono">${esc(p.governingRule.id || "no governing rule, held")}</span></p></div>
       <div class="stamp ${p.decision === "DENY" ? "no" : p.decision === "HOLD" ? "hold" : "ok"}">${esc(p.decision.replaceAll("_", " "))}</div>
     </div>
-    <p>${esc(p.explanation)}</p>
+    <p>${esc(fmtText(p.explanation))}</p>
     <dl class="kv">
       <div><dt>Governing rule</dt><dd>${esc(p.governingRule.title)}</dd></div>
       <div><dt>Available cash</dt><dd class="mono">${idr(p.chainEffect.availableCashBefore)} → ${idr(p.chainEffect.availableCashAfter)}</dd></div>
       <div><dt>Flip threshold</dt><dd class="mono">${idr(p.counterfactual.threshold)}</dd></div>
-      <div><dt>What flips it</dt><dd>${esc(p.counterfactual.flipCondition)}</dd></div>
-      <div><dt>Conflict</dt><dd>${esc(p.conflict.detail)}${p.conflict.missingItems.length ? " Missing: " + esc(p.conflict.missingItems.join(", ")) : ""}</dd></div>
+      <div><dt>What flips it</dt><dd>${esc(fmtText(p.counterfactual.flipCondition))}</dd></div>
+      <div><dt>Conflict</dt><dd>${esc(fmtText(p.conflict.detail))}${p.conflict.missingItems.length ? " Missing: " + esc(p.conflict.missingItems.join(", ")) : ""}</dd></div>
       <div><dt>Packet id</dt><dd class="mono">${esc(p.packetId)}</dd></div>
       <div><dt>Content hash</dt><dd class="mono">${esc(p.packetHash.slice(0, 24))}…</dd></div>
     </dl>
@@ -224,7 +225,7 @@ const history = [];
 const seenHistory = new Set();
 function recordHistory(label) {
   packets.forEach((p) => {
-    const key = label + "|" + p.packetId;
+    const key = p.packetId;
     if (seenHistory.has(key)) return;
     seenHistory.add(key);
     history.unshift({ label, id: p.packetId, decision: p.decision, kind: p.kind });
