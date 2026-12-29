@@ -12,6 +12,7 @@ function showPage(name) {
   document.querySelectorAll("nav .pill").forEach((b) => b.classList.toggle("active", b.dataset.nav === name));
   location.hash = name;
   window.scrollTo({ top: 0 });
+  if (name === "packet" && window.__bonbookViewed) window.__bonbookViewed();
 }
 document.querySelectorAll("[data-nav]").forEach((b) =>
   b.addEventListener("click", (e) => { e.preventDefault(); showPage(b.dataset.nav); }));
@@ -65,7 +66,7 @@ function chainLine(p) {
   return `${label} ${verb}: cash ${idr(p.chainEffect.availableCashBefore)} → ${idr(p.chainEffect.availableCashAfter)}.`;
 }
 
-function runChain(reverse) {
+function runChain(reverse, label) {
   packets = runCase(chainCase(reverse));
   const [first, second] = packets;
   const bonPacket = first.kind === "credit" ? first : second;
@@ -79,10 +80,11 @@ function runChain(reverse) {
   $("#chain-verdict").textContent = [chainLine(first), chainLine(second)].join("\n");
   packetIndex = 1;
   renderPacket();
+  if (label) recordHistory(label);
 }
 
-$("#run-chain").addEventListener("click", () => runChain(false));
-$("#run-reverse").addEventListener("click", () => runChain(true));
+$("#run-chain").addEventListener("click", () => runChain(false, "Chained week"));
+$("#run-reverse").addEventListener("click", () => runChain(true, "Reverse order"));
 $("#run-hold").addEventListener("click", () => {
   packets = runCase(structuredClone(CASES.find((c) => c.id === "CASE-07")));
   const p = packets[0];
@@ -94,6 +96,7 @@ $("#run-hold").addEventListener("click", () => {
   $("#chain-verdict").textContent = chainLine(p) + `\nCash stays ${idr(p.chainEffect.availableCashAfter)}.`;
   packetIndex = 0;
   renderPacket();
+  recordHistory("Missing history");
 });
 for (const [range, label] of [["#bon-range", "#bon-range-val"], ["#po-range", "#po-range-val"]]) {
   $(range).addEventListener("input", (e) => { $(label).textContent = (Number(e.target.value) / 1000000) + "M"; });
@@ -157,9 +160,9 @@ function renderCold(p) {
   ];
   coldAnswers = qs.map((x) => x.a);
   $("#cold-questions").innerHTML = qs.map((x, i) => `
-    <fieldset><legend>${i + 1}. ${esc(x.q)}</legend>
+    <section class="qcard" role="group" aria-label="Question ${i + 1}"><h4>${i + 1}. ${esc(x.q)}</h4>
     ${options(x.a, x.w).map((o) => `<label><input type="radio" name="cold-${i}" value="${esc(o)}"> ${esc(o)}</label>`).join("")}
-    </fieldset>`).join("");
+    </section>`).join("");
   $("#cold-result").textContent = "";
 }
 $("#cold-check").addEventListener("click", () => {
@@ -218,14 +221,17 @@ $("#run-cases").addEventListener("click", () => {
 
 // Decision history + keyboard + case search (completeness, no filler)
 const history = [];
-function pushHistory(label) {
-  packets.forEach((p) => history.unshift({ label, id: p.packetId, decision: p.decision, kind: p.kind }));
+const seenHistory = new Set();
+function recordHistory(label) {
+  packets.forEach((p) => {
+    const key = label + "|" + p.packetId;
+    if (seenHistory.has(key)) return;
+    seenHistory.add(key);
+    history.unshift({ label, id: p.packetId, decision: p.decision, kind: p.kind });
+  });
   $("#history-list").innerHTML = history.slice(0, 8).map((x) =>
     `<div class="ledger-row"><span>${esc(x.label)}</span><span class="mono">${esc(x.id)}</span><span>${esc(x.kind)}</span><strong>${esc(x.decision)}</strong></div>`).join("");
 }
-$("#run-chain").addEventListener("click", () => pushHistory("Chained week"));
-$("#run-reverse").addEventListener("click", () => pushHistory("Reverse order"));
-$("#run-hold").addEventListener("click", () => pushHistory("Missing history"));
 document.addEventListener("keydown", (e) => {
   if (e.target.matches("input,textarea,select")) return;
   const pages = ["desk", "packet", "precedent", "cases", "method"];
@@ -239,7 +245,8 @@ $("#case-search").addEventListener("input", (e) => {
 });
 
 // First paint: run the chain so the product is already working
-runChain(false);
+runChain(false, "Chained week");
+window.__bonbookViewed = () => recordHistory("Packet viewed");
 
 // Living desk: gold dust canvas + pointer parallax on the 3D book
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
