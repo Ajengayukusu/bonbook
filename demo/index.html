@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BonBook, the shop book that remembers why</title>
+<meta name="description" content="A decision desk for a wholesale shop. Customer credit and supplier orders share one ledger, and every decision carries its evidence.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23146B3A%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 font-family=%27Georgia%27 font-weight=%27bold%27 fill=%27%23FFFDF4%27 text-anchor=%27middle%27%3EB%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="top">
+  <a class="brand" href="#desk" data-nav="desk"><span class="mark">B</span>BonBook</a>
+  <nav aria-label="Pages">
+    <button data-nav="desk" class="pill active">Desk</button>
+    <button data-nav="packet" class="pill">Packet</button>
+    <button data-nav="precedent" class="pill">Precedent</button>
+    <button data-nav="cases" class="pill">Cases</button>
+    <button data-nav="method" class="pill">Method</button>
+  </nav>
+</header>
+
+<main>
+<!-- DESK -->
+<section class="page active" id="page-desk">
+  <div class="hero">
+    <p class="kicker">ContextCon Theme 7, Show Your Work</p>
+    <h1>One ledger.<br>Every decision<br><em>shows its why.</em></h1>
+    <p class="lede">BonBook decides customer credit (bon) and supplier orders on the same cash. Approve one side, and the other side moves. The packet proves it.</p>
+    <button class="primary" id="run-chain">Run the chained week</button>
+    <div class="float-chips" aria-hidden="true"><span>PREC-DEPOSIT-LATE</span><span>packet hash sealed</span><span>cold reader 4/4</span></div>
+    <p class="hint">Real engine, seeded shop data, no login, no key. 20 locked cases on the Cases page.</p>
+  </div>
+
+  <div class="book" id="book" aria-label="Two sided cash chain">
+    <div class="seal" aria-hidden="true">BONBOOK · SHOW YOUR WORK · </div>
+    <div class="coins" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="book-head"><span>SHOP BOOK</span><span class="mono" id="book-date">2026-12-28</span></div>
+    <div class="chain">
+      <div class="side" id="side-bon">
+        <p class="side-label">1 · Customer bon</p>
+        <p class="side-amount mono" id="bon-amount">IDR 12,000,000</p>
+        <p class="side-sub">Customer B, 21 days, bags</p>
+        <div class="stamp" id="stamp-bon">READY</div>
+      </div>
+      <div class="cashwell">
+        <p class="side-label">Available cash</p>
+        <div class="well"><div class="well-fill" id="well-fill"></div></div>
+        <p class="cash-num mono" id="cash-num">IDR 32,000,000</p>
+        <p class="side-sub" id="cash-note">cash 50M, reserve 10M, payable due 8M</p>
+      </div>
+      <div class="side" id="side-po">
+        <p class="side-label">2 · Supplier order</p>
+        <p class="side-amount mono" id="po-amount">IDR 30,000,000</p>
+        <p class="side-sub">Supplier B, 600 film rolls</p>
+        <div class="stamp" id="stamp-po">READY</div>
+      </div>
+    </div>
+    <p class="chain-verdict" id="chain-verdict">Press run. The bon ties IDR 9,600,000 of working capital, so the order that was safe this morning is not safe anymore.</p>
+    <div class="controls">
+      <label>Bon amount <input type="range" id="bon-range" min="4000000" max="24000000" step="1000000" value="12000000"><span class="mono" id="bon-range-val">12M</span></label>
+      <label>Order total <input type="range" id="po-range" min="10000000" max="40000000" step="1000000" value="30000000"><span class="mono" id="po-range-val">30M</span></label>
+      <button class="ghost" id="run-reverse">Reverse the order</button>
+      <button class="ghost" id="run-hold">Missing history</button>
+    </div>
+  </div>
+</section>
+
+<!-- PACKET -->
+<section class="page" id="page-packet">
+  <h2 class="page-title">The packet is the proof.</h2>
+  <p class="lede">Built only from the decision trace. A stranger reads this and can explain the call.</p>
+  <div class="packet-tabs" role="tablist" aria-label="Decision packets">
+    <button class="pill active" data-packet="0">Bon packet</button>
+    <button class="pill" data-packet="1">Order packet</button>
+  </div>
+  <article class="sheet" id="packet-sheet"></article>
+  <div class="cold">
+    <h3>Cold reader check</h3>
+    <p>Answer from the packet above only. Four questions, the Theme 7 test.</p>
+    <div id="cold-questions"></div>
+    <button class="primary" id="cold-check">Check my answers</button>
+    <p class="cold-result" id="cold-result" role="status"></p>
+  </div>
+</section>
+
+<!-- PRECEDENT -->
+<section class="page" id="page-precedent">
+  <h2 class="page-title">Precedents earn their keep.</h2>
+  <p class="lede">A ruling governs only after the owner promotes it, it survives replay against locked cases, and real outcomes keep scoring it.</p>
+  <div class="two">
+    <article class="sheet">
+      <h3>Promotion gate, live replay</h3>
+      <p>Candidate: 30 percent deposit for Customer B, the good payer. Replay it against all 20 locked cases.</p>
+      <button class="primary" id="run-gate">Replay candidate</button>
+      <div id="gate-result" role="status"></div>
+    </article>
+    <article class="sheet">
+      <h3>Outcome scorecard</h3>
+      <p><span class="mono">PREC-DEPOSIT-LATE</span> governs Customer A. Land outcomes and watch its standing.</p>
+      <div class="outcome-btns">
+        <button class="ghost" data-outcome="paid_on_time">Paid on time</button>
+        <button class="ghost" data-outcome="paid_late">Paid late</button>
+        <button class="ghost" data-outcome="defaulted">Defaulted</button>
+      </div>
+      <div id="scorecard" role="status"></div>
+    </article>
+  </div>
+  <article class="sheet">
+    <h3>Authority order</h3>
+    <ol class="authority">
+      <li>Owner override</li><li>Shop policy</li><li>Promoted precedent</li><li>Agent learning, never governs alone</li>
+    </ol>
+    <p>Same level conflict or missing history holds the decision and names what is missing. Try it on the Desk page.</p>
+  </article>
+</section>
+
+<!-- CASES -->
+<section class="page" id="page-cases">
+  <h2 class="page-title">20 cases, locked before scoring.</h2>
+  <p class="lede">Answer key hashed before any benchmark run. Run them all here, in your browser, against the same engine.</p>
+  <button class="primary" id="run-cases">Run all 20 cases</button>
+  <p class="mono hashline">case set sha256 <span id="case-hash">computing</span></p>
+  <label class="search">Search cases <input type="search" id="case-search" placeholder="CASE-16, hold, chained"></label>
+  <div id="case-list"><p class="hint">Not run yet. Press run, results appear here.</p></div>
+</section>
+
+<!-- METHOD -->
+<section class="page" id="page-method">
+  <h2 class="page-title">What is real, what is next.</h2>
+  <div class="two">
+    <article class="sheet">
+      <h3>Proven</h3>
+      <ul class="rows">
+        <li>Two sided chain, both directions, exact rupiah</li>
+        <li>Decision packets with governing rule, ledger rows, threshold, hash</li>
+        <li>Hold on missing history and same level conflict</li>
+        <li>Promotion gate replay and outcome scorecard</li>
+        <li>26 automated tests, 20 locked cases</li>
+        <li>Meko gate: datapack, memory add, promote to shared, artifact round trip, context gap todo, all called for real on Meko Cloud</li>
+      </ul>
+    </article>
+    <article class="sheet">
+      <h3>Next slice, not claimed</h3>
+      <ul class="rows">
+        <li>Live Meko wiring from a server, key never in the browser</li>
+        <li>Promoted precedents read through knowledge search, context search for gap detection</li>
+        <li>Four arm benchmark plus written SOP yardstick, held out cases, false hold cost</li>
+        <li>Knowledge upload of the shop SOP</li>
+        <li>Selective replay when a ruling changes</li>
+      </ul>
+    </article>
+  </div>
+  <p class="lede">Seeded shop data is synthetic and labelled. The engine on this page is the real decision logic, running locally in your browser.</p>
+</section>
+</main>
+
+<section class="history" aria-label="Decision history">
+  <h3>Decision history this session</h3>
+  <div id="history-list"><p class="hint">No decisions yet.</p></div>
+</section>
+<footer>
+  <div><strong>BonBook</strong><p>The shop book that remembers why.</p></div>
+  <div><strong>Product</strong><button data-nav="desk">Desk</button><button data-nav="packet">Packet</button><button data-nav="precedent">Precedent</button></div>
+  <div><strong>Evidence</strong><button data-nav="cases">Locked cases</button><button data-nav="method">Method</button></div>
+  <div><strong>Help</strong><p>Keys 1 to 5 switch pages. Every number on screen comes from the engine packet.</p><p class="mono">Theme 7 · Show Your Work</p></div>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
