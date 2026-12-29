@@ -291,3 +291,10 @@ if (book && !reduced && matchMedia("(pointer:fine)").matches) {
     book.style.setProperty("--rx", "4deg");
   });
 }
+
+// Living desk orb states (original, pattern inspired by agent presence UIs)
+const orbEl = document.querySelector("#orb"), orbState = document.querySelector("#orb-state");
+function setOrb(state, label){ if(!orbEl) return; orbEl.dataset.state = state; if(orbState) orbState.textContent = label; }
+document.querySelector("#run-chain")?.addEventListener("click", () => { setOrb("thinking","Agents reading the shared book"); setTimeout(()=>setOrb("decided","Decision sealed in the packet"), 900); });
+document.querySelector("#run-reverse")?.addEventListener("click", () => { setOrb("thinking","Reversing the week"); setTimeout(()=>setOrb("decided","Reverse decision sealed"), 900); });
+document.querySelector("#run-hold")?.addEventListener("click", () => setTimeout(()=>setOrb("hold","Held for the owner, missing history named"), 350));
